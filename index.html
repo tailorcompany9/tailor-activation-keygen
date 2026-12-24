@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مولد أكواد تفعيل مدير الخياطة — خاص بكيرو</title>
+<style>body{font-family:system-ui,Tahoma,Arial,sans-serif;background:#f7f3ea;display:flex;justify-content:center;padding:40px 16px}
+.card{background:#fff;border:1px solid #e6dcc6;border-top:5px solid #c39a3f;border-radius:20px;padding:30px;max-width:520px;width:100%;text-align:center}
+input{width:100%;box-sizing:border-box;padding:14px;border:1.5px solid #d9c9a3;border-radius:14px;font-size:20px;text-align:center;direction:ltr;letter-spacing:2px;text-transform:uppercase}
+button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:99px;background:#0f3d31;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.out{background:#e9f6ee;border:2px dashed #177245;border-radius:14px;padding:16px;font-size:26px;font-weight:900;letter-spacing:2px;direction:ltr;margin-top:18px;display:none}
+.warn{color:#b42318;font-weight:800}</style></head><body>
+<div class="card">
+<h1>مولد أكواد التفعيل</h1>
+<p>العميل يبعتلك <b>رقم الجهاز</b> الظاهر في البرنامج، حطه هنا وهيطلع كود التفعيل الخاص بجهازه بس.</p>
+<input id="dev" placeholder="XXXXX-XXXXX" autocomplete="off">
+<button onclick="gen()">توليد كود التفعيل</button>
+<div class="out" id="out"></div>
+<button id="copy" style="display:none;background:#c39a3f;color:#241d16" onclick="copyCode()">📋 انسخ كود التفعيل</button>
+<p class="warn">الملف ده خاص بيك يا كيرو، ما تبعتوش لأي عميل.</p>
+</div>
+<script>
+const SECRET='1f187aa8807615688187f5'+'3cef5e43e98bea5140e65da63c';
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+let last='';
+async function gen(){
+  const norm=document.getElementById('dev').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(norm.length<8){alert('حط رقم الجهاز كامل');return}
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('TM-ACT|'+norm)));
+  let out='';for(let i=0;i<16;i++)out+=B32[sig[i]%32];
+  last=[out.slice(0,4),out.slice(4,8),out.slice(8,12),out.slice(12,16)].join('-');
+  const o=document.getElementById('out');o.textContent=last;o.style.display='block';
+  document.getElementById('copy').style.display='block';
+}
+async function copyCode(){try{await navigator.clipboard.writeText(last)}catch{}document.getElementById('copy').textContent='✅ تم نسخ كود التفعيل'}
+</script></body></html>
